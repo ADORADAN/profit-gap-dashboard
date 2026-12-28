@@ -248,12 +248,14 @@
     color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 7px;vertical-align:1px;}
   .pm-x b{color:var(--ink);font-weight:700;}
   /* ⑤ 每日推荐（只读展示荐股流程输出 pool5_latest.json） */
-  .p5-strategy{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:14px;}
-  .p5-strat-lead{font-size:13.5px;font-weight:750;line-height:1.7;}
-  .p5-strat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px;margin-top:10px;}
-  .p5-sc{background:#f8f9fc;border:1px solid #eceef4;border-radius:10px;padding:10px 12px;font-size:12px;color:#3c4149;line-height:1.75;}
-  .p5-sc b{display:block;font-size:12.8px;color:var(--accent);margin-bottom:3px;}
-  .p5-strat-rule{margin-top:10px;font-size:12.5px;background:var(--accent-soft);color:#3730a3;border-radius:8px;padding:7px 11px;line-height:1.7;font-weight:600;}
+  .p5-strategy{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r);box-shadow:var(--shadow);padding:9px 14px;margin-top:14px;font-size:12px;}
+  .p5-strategy summary{cursor:pointer;list-style:none;font-weight:700;color:var(--accent);line-height:1.6;user-select:none;}
+  .p5-strategy summary::before{content:"▸ ";}
+  .p5-strategy[open] summary::before{content:"▾ ";}
+  .p5-strategy summary em{font-style:normal;font-weight:500;color:var(--muted);margin-left:8px;}
+  .p5-strat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:9px;}
+  .p5-sc{background:#f8f9fc;border:1px solid #eceef4;border-radius:8px;padding:8px 10px;font-size:11.8px;color:#3c4149;line-height:1.6;}
+  .p5-sc b{display:block;font-size:12.3px;color:var(--accent);margin-bottom:2px;}
   .p5-bn{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;padding:9px 13px;font-size:12.8px;line-height:1.7;color:var(--ink);margin-bottom:8px;box-shadow:var(--shadow);}
   .p5-bn.mainline{border-left-color:#b8860b;}
   .p5-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0 16px;}
@@ -454,18 +456,15 @@
     <div class="pm-disc" id="pre-disc"></div>
   </section>
   <section id="mod-pool5" class="hidden">
-    <div class="p5-strategy">
-      <div class="p5-strat-lead">策略说明：宁可少推不凑数（不够 5 只就给 0–4 只），只买当日主线①②③、不逆主线；模式A/B 出正式推荐卡，备选池触发才动手，断层池仅监控。</div>
-      <div class="p5-strat-grid">
-        <div class="p5-sc"><b>模式A · 中线业绩底仓</b>主线①②③内 + S级技术评分 + 26/27E 盈利与 PE 估值校验（排除估值背离 / 超百倍 PE）。买入＝缩量企稳回踩 MA10 不破；退出＝破 MA20 减半、-8% 清。</div>
-        <div class="p5-sc"><b>模式B · 短线主线轮动</b>主线①②③内 A 级强势股 + 首次分歧回踩；买点统一口径「缩量收阳：当日量/前5日均量 &lt; 0.7 + 收阳 + 站上 MA10」。题材/短线仓仅 14:30 后尾盘买；退出＝T+3 未新高减半、-8% 止损、信号失效走。</div>
-        <div class="p5-sc"><b>模式C · 断层事件</b>来自每日净利润断层核心池 20 只，披露窗口专用，<strong>纯监控、不主动推</strong>。</div>
-        <div class="p5-sc"><b>备选触发池</b>主线内逻辑合格但买点未到的票（如 5 日过热或位置未到），写死价格/信号触发条件，触发后才提醒买入；高开超买点上限 2% 作废。</div>
-      </div>
-      <div class="p5-strat-rule">总原则：宁可少推不凑数（不够 5 只就给 0–4 只），只买主线①②③，不逆主线。</div>
-    </div>
     <div id="p5-content"></div>
     <div class="p5-disc" id="p5-disclaimer"></div>
+    <details class="p5-strategy">
+      <summary>策略说明 · 买点与退出口径<em>宁可少推不凑数（不够 5 只给 0–4 只）· 只买主线①②③ · A/B 正式推荐，备选触发才动手，断层池仅监控</em></summary>
+      <div class="p5-strat-grid">
+        <div class="p5-sc"><b>模式A · 中线业绩底仓</b>估值排除背离 / 超百倍 PE；退出＝破 MA20 减半、-8% 清。</div>
+        <div class="p5-sc"><b>模式B · 短线主线轮动</b>首次分歧回踩；缩量收阳＝当日量/前5日均量 &lt; 0.7 + 收阳 + 站上 MA10；退出＝T+3 未新高减半、-8% 止损、信号失效走。</div>
+      </div>
+    </details>
   </section>
   <div class="note" id="note"></div>
   </main>
@@ -1685,7 +1684,7 @@ function renderPool5(){
 
   // 备选触发池（trigger 替代 buy）
   h+='<div class="p5-sec"><div class="p5-sh"><h3 class="p5-st">备选触发池</h3><span class="p5-scnt">已触发 '+bkTrig+' / 共 '+bkList.length+'</span></div>'+
-     '<div class="p5-shint">逻辑合格但买点未到，写死价格/信号触发条件，触发后才提醒买入；高开超买点上限 2% 作废。绿色＝已触发可操作、橙色＝进入区间提示、灰色＝等触发。</div>';
+     '<div class="p5-shint">逻辑合格但买点未到（如 5 日过热 / 位置未到），写死价格/信号触发条件，触发后才提醒买入；高开超买点上限 2% 作废。绿色＝已触发可操作、橙色＝进入区间提示、灰色＝等触发。</div>';
   if(bkList.length) h+='<div class="p5-grid">'+bkList.map(function(it){return p5Card(it,{backup:true});}).join('')+'</div>';
   else h+='<div class="p5-empty">暂无备选触发标的</div>';
   h+='</div>';
